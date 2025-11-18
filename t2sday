@@ -1,0 +1,65 @@
+Here are minimal, realistic, and valid files for a tiny Python project that you can open in VS Code and successfully scan with **Black Duck Detect** using the **PIP inspector** (Detect's built-in pip/pipenv/Pipfile/requirements.txt resolver).
+
+### 1. `requirements.txt` (very small but realistic)
+
+```txt
+flask==3.0.3
+requests==2.32.3
+gunicorn==23.0.0
+cryptography==43.0.3
+```
+
+This has only 4 direct dependencies but will pull in many transitive ones (including some with known vulnerabilities), which is perfect for testing that Black Duck Detect actually resolves and scans the full dependency tree.
+
+### 2. `pyproject.toml` (minimal but valid for Python 3.9)
+
+```toml
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my-tiny-app"
+version = "0.1.0"
+description = "Tiny test project for Black Duck scanning"
+authors = [{name = "Your Name", email = "you@example.com"}]
+requires-python = ">=3.9,<3.10"   # locks to Python 3.9.x
+
+dependencies = [
+    "flask==3.0.3",
+    "requests==2.32.3",
+    "gunicorn==23.0.0",
+    "cryptography==43.0.3"
+]
+
+[project.optional-dependencies]
+dev = ["black", "pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+```
+
+### Folder layout (recommended)
+
+```
+my-tiny-app/
+├── pyproject.toml
+├── requirements.txt
+└── src/
+    └── my_tiny_app/
+        ├── __init__.py
+        └── app.py   # optional, can be empty or just: from flask import Flask
+```
+
+### How to scan with Black Duck Detect (example commands)
+
+```bash
+# Using the included pip inspector (works with requirements.txt)
+detect.sh --detect.tools=DETECTOR --detect.pip.requirements.path=requirements.txt
+
+# Or if you prefer it to read pyproject.toml (Detect 2024+ supports it directly)
+detect.sh --detect.tools=DETECTOR
+# (Detect will auto-discover pyproject.toml and resolve via pip)
+```
+
+These files are deliberately tiny but contain real-world packages that trigger a decent dependency tree and some CVEs, so your Black Duck scan will actually have something meaningful to show. You can now open the folder in VS Code and everything will work out of the box.
